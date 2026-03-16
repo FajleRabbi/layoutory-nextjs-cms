@@ -2,13 +2,14 @@ import { createClient } from '@/lib/supabase/server'
 import { PostEditor } from '@/components/admin/post-editor'
 import { notFound } from 'next/navigation'
 
-export default async function EditPostPage({ params }: { params: { id: string } }) {
+export default async function EditPostPage({ params }: { params: Promise<{ id: string }> }) {
+    const { id } = await params
     const supabase = await createClient()
 
     const { data: post, error } = await supabase
         .from('blog_posts')
         .select('*')
-        .eq('id', params.id)
+        .eq('id', id)
         .single()
 
     if (error || !post) {
