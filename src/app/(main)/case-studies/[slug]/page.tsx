@@ -7,12 +7,13 @@ import { Button } from '@/components/ui/button'
 
 export const revalidate = 60
 
-export async function generateMetadata({ params }: { params: { slug: string } }) {
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
+    const { slug } = await params
     const supabase = await createClient()
     const { data: study } = await supabase
         .from('case_studies')
         .select('seo_title, seo_description, title, overview')
-        .eq('slug', params.slug)
+        .eq('slug', slug)
         .single()
 
     if (!study) return { title: 'Case Study Not Found' }
@@ -23,20 +24,21 @@ export async function generateMetadata({ params }: { params: { slug: string } })
     }
 }
 
-export default async function CaseStudyDetailPage({ params }: { params: { slug: string } }) {
+export default async function CaseStudyDetailPage({ params }: { params: Promise<{ slug: string }> }) {
+    const { slug } = await params
     const supabase = await createClient()
 
     const { data: study } = await supabase
         .from('case_studies')
         .select('*')
-        .eq('slug', params.slug)
+        .eq('slug', slug)
         .single()
 
     // Dummy Fallback for structural design logic
     const cs = study || {
         id: "cs-null",
         title: "Scaling a FinTech dashboard for 10M+ users globally",
-        slug: params.slug,
+        slug: slug,
         industry: "FinTech",
         client_type: "Enterprise",
         featured_image: "/images/mockups/case_study_1.png",

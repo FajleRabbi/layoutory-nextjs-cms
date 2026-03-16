@@ -6,12 +6,13 @@ import { Button } from '@/components/ui/button'
 
 export const revalidate = 60
 
-export async function generateMetadata({ params }: { params: { slug: string } }) {
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
+    const { slug } = await params
     const supabase = await createClient()
     const { data: service } = await supabase
         .from('services')
         .select('title, short_description')
-        .eq('slug', params.slug)
+        .eq('slug', slug)
         .single()
 
     if (!service) {
@@ -24,20 +25,21 @@ export async function generateMetadata({ params }: { params: { slug: string } })
     }
 }
 
-export default async function ServiceDetailPage({ params }: { params: { slug: string } }) {
+export default async function ServiceDetailPage({ params }: { params: Promise<{ slug: string }> }) {
+    const { slug } = await params
     const supabase = await createClient()
 
     const { data: service } = await supabase
         .from('services')
         .select('*')
-        .eq('slug', params.slug)
+        .eq('slug', slug)
         .single()
 
     // Mock fallback for presentation
     const s = service || {
         id: "srv-null",
         title: "Enterprise Web Development",
-        slug: params.slug,
+        slug: slug,
         icon: "Code",
         overview: "We construct robust design systems and scalable interfaces tailored for rapid growth. Our engineering approach leverages modern React capabilities via Next.js 14 to provide instantaneous data fetching, rigorous type safety through TypeScript, and stunning visual consistency with TailwindCSS.",
         deliverables: ["Next.js App Router Architecture", "100% Type-Safe APIs", "PostgreSQL Database Design", "Advanced Framer Motion Animations"],

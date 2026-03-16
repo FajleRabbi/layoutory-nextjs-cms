@@ -8,12 +8,13 @@ import { TableOfContents } from '@/components/blog/table-of-contents'
 
 export const revalidate = 60
 
-export async function generateMetadata({ params }: { params: { slug: string } }) {
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
+    const { slug } = await params
     const supabase = await createClient()
     const { data: post } = await supabase
         .from('blog_posts')
         .select('seo_title, seo_description, title, excerpt, featured_image')
-        .eq('slug', params.slug)
+        .eq('slug', slug)
         .single()
 
     if (!post) return { title: 'Post Not Found | Layoutory' }
@@ -33,13 +34,14 @@ const formatDate = (isoStr: string) => {
     })
 }
 
-export default async function BlogPostPage({ params }: { params: { slug: string } }) {
+export default async function BlogPostPage({ params }: { params: Promise<{ slug: string }> }) {
+    const { slug } = await params
     const supabase = await createClient()
 
     const { data: rawPost, error: postError } = await supabase
         .from('blog_posts')
         .select('*')
-        .eq('slug', params.slug)
+        .eq('slug', slug)
         .single()
 
     let post = rawPost

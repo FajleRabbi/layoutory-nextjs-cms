@@ -7,12 +7,13 @@ import { Button } from '@/components/ui/button'
 
 export const revalidate = 60
 
-export async function generateMetadata({ params }: { params: { slug: string } }) {
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
+    const { slug } = await params
     const supabase = await createClient()
     const { data: template } = await supabase
         .from('templates')
         .select('name, description')
-        .eq('slug', params.slug)
+        .eq('slug', slug)
         .single()
 
     if (!template) {
@@ -25,14 +26,15 @@ export async function generateMetadata({ params }: { params: { slug: string } })
     }
 }
 
-export default async function TemplateDetailPage({ params }: { params: { slug: string } }) {
+export default async function TemplateDetailPage({ params }: { params: Promise<{ slug: string }> }) {
+    const { slug } = await params
     const supabase = await createClient()
 
     // 1. Fetch template
     const { data: template } = await supabase
         .from('templates')
         .select('*')
-        .eq('slug', params.slug)
+        .eq('slug', slug)
         .single()
 
     // 2. Mock fallback for local dev if DB empty
@@ -56,7 +58,7 @@ export default async function TemplateDetailPage({ params }: { params: { slug: s
             "100% TypeScript & TailwindCSS",
             "Dark Mode fully supported"
         ],
-        slug: params.slug
+        slug: slug
     }
 
     // If no DB result AND we don't want to fallback, we'd do:
