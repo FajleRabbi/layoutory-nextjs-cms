@@ -49,7 +49,7 @@ export default async function BlogPostPage({ params }: { params: { slug: string 
         post.author = profile || { display_name: 'Agency Team', role: 'Author', avatar_url: 'https://i.pravatar.cc/150' }
     }
 
-    if (!post && !postError) {
+    if (!post) {
         return notFound()
     }
 
